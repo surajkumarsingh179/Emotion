@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Share Your Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --warm: #F0E8D8;
+    --gold: #C9973A;
+    --gold-light: #E8B84B;
+    --dark: #1C1A17;
+    --charcoal: #2D2B27;
+    --muted: #8A8478;
+    --green: #4A7C59;
+    --red: #C0392B;
+    --orange: #D4582A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  .page {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    animation: fadeIn 0.5s ease forwards;
+  }
+  .page.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Decorative top border */
+  .page::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+
+  /* ── PAGE 1: EMOTION ── */
+  .brand {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    color: var(--dark);
+    letter-spacing: -0.5px;
+  }
+  .brand-tag {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 30px);
+    text-align: center;
+    color: var(--charcoal);
+    margin-bottom: 48px;
+    max-width: 420px;
+    line-height: 1.4;
+  }
+
+  .emoji-grid {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 480px;
+  }
+
+  .emoji-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 28px;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    min-width: 100px;
+  }
+  .emoji-btn:hover {
+    transform: translateY(-6px) scale(1.05);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+  }
+  .emoji-btn.love:hover { border-color: #FF6B9D; background: #FFF0F6; }
+  .emoji-btn.happy:hover { border-color: var(--gold); background: #FFFBF0; }
+  .emoji-btn.neutral:hover { border-color: #7B9EBC; background: #F0F5FF; }
+  .emoji-btn.angry:hover { border-color: var(--red); background: #FFF0EE; }
+
+  .emoji-icon { font-size: 52px; line-height: 1; }
+  .emoji-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; font-weight: 500; }
+
+  /* ── PAGE 2: RATING ── */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 32px);
+    color: var(--dark);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .rating-card {
+    background: white;
+    border-radius: 24px;
+    padding: 32px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+  }
+
+  .rating-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--warm);
+  }
+  .rating-row:last-child { border-bottom: none; }
+
+  .rating-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--charcoal);
+  }
+  .rating-label span { font-size: 20px; }
+
+  .stars {
+    display: flex;
+    gap: 4px;
+  }
+  .star {
+    font-size: 28px;
+    cursor: pointer;
+    color: #D9D3C8;
+    transition: all 0.15s ease;
+    line-height: 1;
+  }
+  .star.active { color: var(--gold-light); }
+  .star:hover { transform: scale(1.2); }
+
+  .feedback-box {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    border: 2px solid var(--warm);
+    border-radius: 16px;
+    padding: 16px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 20px;
+    min-height: 110px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .feedback-box:focus { border-color: var(--gold); }
+  .feedback-box::placeholder { color: var(--muted); }
+
+  .btn-primary {
+    background: var(--dark);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 40px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.3px;
+    width: 100%;
+    max-width: 480px;
+  }
+  .btn-primary:hover {
+    background: var(--charcoal);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ── PAGE 3: AI REVIEW (HAPPY) ── */
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-bottom: 24px;
+  }
+
+  .review-bubble {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    border-left: 4px solid var(--gold);
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .review-text {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--charcoal);
+    font-style: italic;
+  }
+  .review-text.loading {
+    color: var(--muted);
+    font-style: normal;
+  }
+
+  .copy-toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--dark);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .copy-toast.show { transform: translateX(-50%) translateY(0); }
+
+  .btn-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #4285F4;
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 20px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    max-width: 520px;
+    transition: all 0.2s ease;
+    letter-spacing: 0.2px;
+    box-shadow: 0 4px 20px rgba(66,133,244,0.4);
+    text-decoration: none;
+  }
+  .btn-google:hover {
+    background: #3367D6;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 32px rgba(66,133,244,0.5);
+  }
+  .btn-google svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+  .helper-text {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  /* ── PAGE 4: PRIVATE COMPLAINT ── */
+  .complaint-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .complaint-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 30px);
+    color: var(--dark);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .complaint-sub {
+    font-size: 15px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 380px;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .complaint-form {
+    background: white;
+    border-radius: 24px;
+    padding: 28px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .form-input {
+    border: 2px solid var(--warm);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+    background: var(--cream);
+  }
+  .form-input:focus { border-color: var(--orange); }
+  .form-input::placeholder { color: var(--muted); }
+
+  .form-textarea {
+    border: 2px solid var(--warm);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+    min-height: 130px;
+    width: 100%;
+    background: var(--cream);
+  }
+  .form-textarea:focus { border-color: var(--orange); }
+  .form-textarea::placeholder { color: var(--muted); }
+
+  .btn-submit-complaint {
+    background: linear-gradient(135deg, var(--orange), #B03A1A);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    max-width: 480px;
+  }
+  .btn-submit-complaint:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(212,88,42,0.35);
+  }
+
+  /* ── PAGE 5: THANK YOU ── */
+  .thankyou-icon { font-size: 80px; margin-bottom: 20px; }
+  .thankyou-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 40px);
+    color: var(--dark);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .thankyou-sub {
+    font-size: 16px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 340px;
+    line-height: 1.6;
+  }
+
+  .divider {
+    width: 48px;
+    height: 2px;
+    background: var(--gold);
+    margin: 20px auto;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .dot-loader {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    padding: 8px 0;
+  }
+  .dot-loader span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: bounce 1.2s infinite ease-in-out;
+  }
+  .dot-loader span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-loader span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+    margin-bottom: 16px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .back-btn:hover { color: var(--dark); }
+
+  .copied-overlay {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--green);
+    color: white;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .copied-overlay.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ── PAGE 1: EMOTION ── -->
+<div class="page active" id="page-emotion">
+  <div class="brand">
+    <div class="brand-name">The Grand Table</div>
+    <div class="brand-tag">★ Fine Dining Experience ★</div>
+  </div>
+  <div class="question">How was your experience with us today?</div>
+  <div class="emoji-grid">
+    <button class="emoji-btn love" onclick="selectMood('love')">
+      <span class="emoji-icon">🥰</span>
+      <span class="emoji-label">Loved it</span>
+    </button>
+    <button class="emoji-btn happy" onclick="selectMood('happy')">
+      <span class="emoji-icon">😊</span>
+      <span class="emoji-label">Good</span>
+    </button>
+    <button class="emoji-btn neutral" onclick="selectMood('neutral')">
+      <span class="emoji-icon">😐</span>
+      <span class="emoji-label">Okay</span>
+    </button>
+    <button class="emoji-btn angry" onclick="selectMood('angry')">
+      <span class="emoji-icon">😡</span>
+      <span class="emoji-label">Not great</span>
+    </button>
+  </div>
+</div>
+
+<!-- ── PAGE 2: RATING ── -->
+<div class="page" id="page-rating">
+  <button class="back-btn" onclick="goTo('page-emotion')">← Back</button>
+  <div class="section-title">Rate your experience</div>
+  <div class="section-sub">Help us understand what made your visit special</div>
+
+  <div class="rating-card">
+    <div class="rating-row">
+      <div class="rating-label"><span>🍽️</span> Food</div>
+      <div class="stars" id="stars-food">
+        <span class="star" onclick="setRating('food',1)">★</span>
+        <span class="star" onclick="setRating('food',2)">★</span>
+        <span class="star" onclick="setRating('food',3)">★</span>
+        <span class="star" onclick="setRating('food',4)">★</span>
+        <span class="star" onclick="setRating('food',5)">★</span>
+      </div>
+    </div>
+    <div class="rating-row">
+      <div class="rating-label"><span>👨‍🍳</span> Service</div>
+      <div class="stars" id="stars-service">
+        <span class="star" onclick="setRating('service',1)">★</span>
+        <span class="star" onclick="setRating('service',2)">★</span>
+        <span class="star" onclick="setRating('service',3)">★</span>
+        <span class="star" onclick="setRating('service',4)">★</span>
+        <span class="star" onclick="setRating('service',5)">★</span>
+      </div>
+    </div>
+    <div class="rating-row">
+      <div class="rating-label"><span>✨</span> Ambience</div>
+      <div class="stars" id="stars-ambience">
+        <span class="star" onclick="setRating('ambience',1)">★</span>
+        <span class="star" onclick="setRating('ambience',2)">★</span>
+        <span class="star" onclick="setRating('ambience',3)">★</span>
+        <span class="star" onclick="setRating('ambience',4)">★</span>
+        <span class="star" onclick="setRating('ambience',5)">★</span>
+      </div>
+    </div>
+  </div>
+
+  <textarea class="feedback-box" id="feedback-text" placeholder="Tell us more about your visit… (optional)"></textarea>
+
+  <button class="btn-primary" id="btn-continue" onclick="handleContinue()">Continue →</button>
+</div>
+
+<!-- ── PAGE 3: AI REVIEW (HAPPY) ── -->
+<div class="page" id="page-review">
+  <button class="back-btn" onclick="goTo('page-rating')">← Back</button>
+  <div class="ai-badge">✦ AI-crafted just for you</div>
+  <div class="section-title">Your review is ready!</div>
+  <div class="section-sub">We've written a review based on your experience — feel free to use it</div>
+
+  <div class="review-bubble" id="review-bubble">
+    <div class="copied-overlay" id="copied-overlay">✓ Copied!</div>
+    <div class="review-text loading" id="review-text">
+      <div class="dot-loader"><span></span><span></span><span></span></div>
+      Crafting your review…
+    </div>
+  </div>
+
+  <p class="helper-text" style="margin-bottom: 20px;">✓ Review auto-copied to clipboard — just paste it on Google!</p>
+
+  <a href="https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID" target="_blank" class="btn-google" id="btn-google">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#fff"/>
+      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#fff" opacity=".9"/>
+      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#fff" opacity=".8"/>
+      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#fff" opacity=".7"/>
+    </svg>
+    Post Review to Google
+  </a>
+</div>
+
+<!-- ── PAGE 4: PRIVATE COMPLAINT ── -->
+<div class="page" id="page-complaint">
+  <button class="back-btn" onclick="goTo('page-rating')">← Back</button>
+  <div class="complaint-icon">🤝</div>
+  <div class="complaint-title">We want to make it right</div>
+  <div class="complaint-sub">Your feedback is private and goes directly to our manager. We take every concern seriously.</div>
+
+  <div class="complaint-form">
+    <input type="text" class="form-input" id="complaint-name" placeholder="Your name (optional)">
+    <input type="text" class="form-input" id="complaint-contact" placeholder="Phone / Email (so we can follow up)">
+    <textarea class="form-textarea" id="complaint-detail" placeholder="Please describe what went wrong — we're listening…"></textarea>
+  </div>
+
+  <button class="btn-submit-complaint" onclick="submitComplaint()">Send Private Feedback</button>
+</div>
+
+<!-- ── PAGE 5: THANK YOU ── -->
+<div class="page" id="page-thanks">
+  <div class="thankyou-icon" id="thanks-icon">🙏</div>
+  <div class="thankyou-title" id="thanks-title">Thank you!</div>
+  <div class="divider"></div>
+  <div class="thankyou-sub" id="thanks-sub">Your feedback means the world to us. We look forward to welcoming you again.</div>
+</div>
+
+<!-- Toast -->
+<div class="copy-toast" id="copy-toast">📋 Review copied to clipboard!</div>
+
+<script>
+  const GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID";
+
+  let state = {
+    mood: null,
+    ratings: { food: 0, service: 0, ambience: 0 },
+    feedback: '',
+    generatedReview: ''
+  };
+
+  function goTo(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function selectMood(mood) {
+    state.mood = mood;
+    // Quick press animation
+    const btns = document.querySelectorAll('.emoji-btn');
+    btns.forEach(b => { b.style.transform = ''; });
+    goTo('page-rating');
+  }
+
+  function setRating(category, value) {
+    state.ratings[category] = value;
+    const stars = document.querySelectorAll(`#stars-${category} .star`);
+    stars.forEach((s, i) => {
+      s.classList.toggle('active', i < value);
+    });
+  }
+
+  // Hover preview for stars
+  document.querySelectorAll('.stars').forEach(container => {
+    const category = container.id.replace('stars-', '');
+    const stars = container.querySelectorAll('.star');
+    stars.forEach((star, i) => {
+      star.addEventListener('mouseenter', () => {
+        stars.forEach((s, j) => s.classList.toggle('active', j <= i));
+      });
+      star.addEventListener('mouseleave', () => {
+        stars.forEach((s, j) => s.classList.toggle('active', j < state.ratings[category]));
+      });
+    });
+  });
+
+  function handleContinue() {
+    state.feedback = document.getElementById('feedback-text').value;
+    const isHappy = state.mood === 'love' || state.mood === 'happy';
+    const isNegative = state.mood === 'angry' || state.mood === 'neutral';
+
+    if (isHappy) {
+      goTo('page-review');
+      generateReview();
+    } else {
+      goTo('page-complaint');
+    }
+  }
+
+  async function generateReview() {
+    const reviewEl = document.getElementById('review-text');
+    reviewEl.className = 'review-text loading';
+    reviewEl.innerHTML = `<div class="dot-loader"><span></span><span></span><span></span></div>Crafting your perfect review…`;
+
+    const { food, service, ambience } = state.ratings;
+    const feedbackNote = state.feedback ? `The customer mentioned: "${state.feedback}".` : '';
+    const moodNote = state.mood === 'love' ? 'They absolutely loved it.' : 'They had a good time.';
+
+    const prompt = `Write a short Google review for a restaurant called "The Grand Table".
+Context: Food ${food}/5, Service ${service}/5, Ambience ${ambience}/5. ${moodNote} ${feedbackNote}
+
+Rules:
+- 1-2 sentences MAX. Aim for 20-35 words total.
+- Sound like a real person typed it quickly on their phone — casual, unpolished, genuine.
+- No flowery adjectives, no "truly", "exceptionally", "impeccable", "highly recommend", "wonderful experience".
+- Don't start with "I". Don't use exclamation marks more than once. No emojis.
+- Mix specific detail with a simple personal reaction. Like something a friend would text you.
+- Output ONLY the review text, nothing else.
+
+Examples of the right tone:
+"Food was really solid, especially the lamb. Service felt attentive without being hovering. Will be back."
+"Came here for a birthday dinner and left pretty happy. The ambience does the heavy lifting but the food keeps up."
+"Decent spot. Food took a while but was worth it. Staff were friendly and didn't rush us out."`;
+
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+
+      const data = await response.json();
+      const text = data.content?.[0]?.text || "An exceptional dining experience from start to finish. The food was outstanding, the service impeccable, and the ambience truly special. I cannot wait to return!";
+
+      state.generatedReview = text;
+      reviewEl.className = 'review-text';
+      reviewEl.textContent = text;
+
+      // Auto-copy to clipboard
+      autoCopyToClipboard(text);
+
+    } catch (err) {
+      const fallback = "Really enjoyed it. Food was great and the vibe made the whole thing feel special. Glad we came.";
+      state.generatedReview = fallback;
+      reviewEl.className = 'review-text';
+      reviewEl.textContent = fallback;
+      autoCopyToClipboard(fallback);
+    }
+  }
+
+  function autoCopyToClipboard(text) {
+    try {
+      navigator.clipboard.writeText(text).then(() => {
+        showCopiedFeedback();
+      }).catch(() => {
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showCopiedFeedback();
+      });
+    } catch(e) {}
+  }
+
+  function showCopiedFeedback() {
+    const toast = document.getElementById('copy-toast');
+    const overlay = document.getElementById('copied-overlay');
+    toast.classList.add('show');
+    overlay.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3000);
+  }
+
+  // Click review bubble to re-copy
+  document.getElementById('review-bubble').addEventListener('click', () => {
+    if (state.generatedReview) {
+      autoCopyToClipboard(state.generatedReview);
+    }
+  });
+
+  function submitComplaint() {
+    const name = document.getElementById('complaint-name').value;
+    const contact = document.getElementById('complaint-contact').value;
+    const detail = document.getElementById('complaint-detail').value;
+
+    if (!detail.trim()) {
+      document.getElementById('complaint-detail').style.borderColor = 'var(--red)';
+      return;
+    }
+
+    // In a real app, send to backend/email here
+    console.log('Private complaint:', { name, contact, detail, ratings: state.ratings, mood: state.mood });
+
+    document.getElementById('thanks-icon').textContent = '💛';
+    document.getElementById('thanks-title').textContent = 'We hear you';
+    document.getElementById('thanks-sub').textContent = 'Your feedback has been sent privately to our manager. We\'ll be in touch soon to make things right.';
+    goTo('page-thanks');
+  }
+</script>
+</body>
+</html>
